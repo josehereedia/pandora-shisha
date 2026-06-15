@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PANDORA — Cocktail & Shisha · Fuenlabrada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Jost:ital,wght@0,200;0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:    #0a0a0a;
+    --deep:     #0f0f0f;
+    --card:     #141414;
+    --gold:     #4caf72;
+    --gold-dim: #2e7a4a;
+    --smoke:    #a0b8a8;
+    --white:    #f4f4f4;
+    --muted:    #6a7a70;
+    --border:   rgba(76,175,114,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  #smoke-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.18;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 4vw;
+    background: linear-gradient(to bottom, rgba(10,8,12,0.95), transparent);
+    backdrop-filter: blur(6px);
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.05rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    transition: opacity 0.3s, color 0.3s;
+  }
+
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold) !important;
+    padding: 0.4rem 1.1rem;
+    border-radius: 2px;
+    opacity: 1 !important;
+    transition: background 0.3s !important;
+  }
+
+  .nav-cta:hover { background: var(--gold) !important; color: var(--black) !important; }
+
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 2rem;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(76,175,114,0.13) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -55%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.4rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: 0.06em;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  .hero-title span { color: var(--gold); }
+
+  .hero-tagline {
+    margin-top: 2rem;
+    font-size: clamp(0.95rem, 2vw, 1.15rem);
+    font-weight: 200;
+    letter-spacing: 0.1em;
+    color: var(--smoke);
+    max-width: 440px;
+    opacity: 0;
+    animation: fadeUp 1s 0.8s forwards;
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    justify-content: center;
+    margin-top: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 1s 1s forwards;
+  }
+
+  .badge {
+    border: 1px solid var(--border);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--smoke);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .badge:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1s 1.4s forwards;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 4vw;
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 1.2rem;
+  }
+
+  .section-body {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--smoke);
+    max-width: 520px;
+    line-height: 1.8;
+  }
+
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 1.5rem 0;
+    opacity: 0.5;
+  }
+
+  #sobre {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5vw;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .stat-card {
+    border: 1px solid var(--border);
+    padding: 1.4rem;
+    border-radius: 4px;
+    background: rgba(20,20,20,0.8);
+  }
+
+  .stat-num {
+    font-family: 'Cinzel', serif;
+    font-size: 2.2rem;
+    color: var(--gold);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+
+  .about-visual {
+    position: relative;
+    height: 480px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .about-visual-inner { text-align: center; }
+
+  .shisha-icon {
+    font-size: 7rem;
+    line-height: 1;
+    filter: drop-shadow(0 0 40px rgba(201,168,76,0.4));
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .about-visual::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 40%, rgba(76,175,114,0.08), transparent 65%);
+  }
+
+  #experiencia {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .exp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .exp-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.35s, border-color 0.35s;
+  }
+
+  .exp-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold-dim);
+  }
+
+  .exp-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+
+  .exp-card:hover::after { opacity: 1; }
+
+  .exp-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .exp-card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    margin-bottom: 0.7rem;
+    letter-spacing: 0.05em;
+  }
+
+  .exp-card-body {
+    font-size: 0.88rem;
+    color: var(--smoke);
+    line-height: 1.7;
+  }
+
+  #shishas {
+    background: var(--deep);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  #shishas .inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .shisha-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .shisha-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2rem 1.8rem;
+    background: rgba(10,8,12,0.6);
+    text-align: center;
+    transition: background 0.3s;
+  }
+
+  .shisha-card:hover { background: rgba(201,168,76,0.04); }
+
+  .shisha-card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.05rem;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .shisha-price {
+    font-size: 1.9rem;
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-weight: 600;
+    margin: 0.8rem 0;
+  }
+
+  .shisha-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .shisha-tag {
+    display: inline-block;
+    margin-top: 0.8rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--smoke);
+    border: 1px solid var(--border);
+    padding: 0.25rem 0.8rem;
+    border-radius: 50px;
+  }
+
+  .bases-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 3rem;
+    justify-content: center;
+  }
+
+  .base-pill {
+    border: 1px solid var(--border);
+    padding: 0.4rem 1.2rem;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    color: var(--smoke);
+  }
+
+  #carta {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .menu-tabs {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin: 2.5rem 0 2rem;
+  }
+
+  .menu-tab {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.45rem 1.2rem;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: all 0.3s;
+  }
+
+  .menu-tab.active,
+  .menu-tab:hover {
+    background: var(--gold);
+    color: var(--black);
+    border-color: var(--gold);
+  }
+
+  .menu-panel { display: none; }
+  .menu-panel.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; }
+
+  .menu-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .menu-item:hover { border-color: var(--gold-dim); }
+
+  .menu-item-image {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .menu-item-content {
+    padding: 1rem 1.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.8rem;
+    flex: 1;
+  }
+
+  .menu-item-name {
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 0.25rem;
+  }
+
+  .menu-item-desc {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .menu-item-price {
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    color: var(--gold);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .carta-cta {
+    text-align: center;
+    margin-top: 2.5rem;
+  }
+
+  #cocktails {
+    background: var(--deep);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  #cocktails .inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 5vw;
+    align-items: start;
+  }
+
+  .cocktail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin-top: 1rem;
+  }
+
+  .cocktail-row {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: rgba(10,8,12,0.5);
+    transition: background 0.3s;
+  }
+
+  .cocktail-row:hover { background: rgba(201,168,76,0.04); }
+
+  .cocktail-image {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .cocktail-info { flex: 1; }
+
+  .cocktail-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    color: var(--white);
+  }
+
+  .cocktail-ing {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+
+  .cocktail-price {
+    font-family: 'Cinzel', serif;
+    font-size: 1.05rem;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .cocktail-badge {
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 50px;
+    margin-top: 0.4rem;
+    display: inline-block;
+  }
+
+  .cocktails-text .section-body { margin-bottom: 1.5rem; }
+
+  #horario {
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .horario-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .horario-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.8rem 1rem;
+    background: var(--card);
+  }
+
+  .horario-day {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.7rem;
+  }
+
+  .horario-time {
+    font-size: 1.5rem;
+    font-family: 'Cinzel', serif;
+    color: var(--white);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .horario-sub {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+
+  #reservas {
+    text-align: center;
+    background: linear-gradient(180deg, var(--black) 0%, rgba(201,168,76,0.04) 50%, var(--black) 100%);
+  }
+
+  #reservas .inner {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  #reservas .section-body {
+    max-width: 100%;
+    margin: 0 auto 2.5rem;
+  }
+
+  .reserve-info {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    flex-wrap: wrap;
+    margin: 2rem 0 3rem;
+  }
+
+  .reserve-block { text-align: center; }
+
+  .reserve-block-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .reserve-block-val {
+    font-family: 'Cinzel', serif;
+    font-size: 1.2rem;
+    color: var(--white);
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.85rem 2.4rem;
+    border-radius: 3px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: var(--black);
+    font-weight: 500;
+  }
+
+  .btn-gold:hover { background: #e0b956; transform: translateY(-2px); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+  }
+
+  .btn-outline:hover { background: var(--gold); color: var(--black); }
+
+  #contacto {
+    background: var(--deep);
+    border-top: 1px solid var(--border);
+  }
+
+  #contacto .inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 5vw;
+    align-items: start;
+  }
+
+  .contact-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .contact-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+  .contact-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.3rem;
+  }
+
+  .contact-val {
+    font-size: 0.92rem;
+    color: var(--white);
+  }
+
+  .contact-val a { color: var(--smoke); text-decoration: none; }
+  .contact-val a:hover { color: var(--gold); }
+
+  .map-placeholder {
+    height: 340px;
+    border-radius: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .map-placeholder iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    filter: grayscale(60%) invert(1) hue-rotate(180deg);
+    opacity: 0.7;
+  }
+
+  .social-links {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .social-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--border);
+    padding: 0.6rem 1.2rem;
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--smoke);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+  }
+
+  .social-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  footer {
+    background: var(--black);
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 4vw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    opacity: 0.6;
+  }
+
+  .footer-copy {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-12px); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50%       { opacity: 1;   transform: scaleY(1.15); }
+  }
+
+  @media (max-width: 900px) {
+    #sobre { grid-template-columns: 1fr; }
+    .exp-grid { grid-template-columns: 1fr 1fr; }
+    .shisha-grid { grid-template-columns: 1fr 1fr; }
+    #cocktails .inner { grid-template-columns: 1fr; }
+    .horario-grid { grid-template-columns: 1fr 1fr; }
+    #contacto .inner { grid-template-columns: 1fr; }
+    .menu-panel.active { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  }
+
+  @media (max-width: 600px) {
+    nav { padding: 1rem 5vw; }
+    .nav-links { display: none; }
+    .exp-grid { grid-template-columns: 1fr; }
+    .shisha-grid { grid-template-columns: 1fr; }
+    .horario-grid { grid-template-columns: 1fr 1fr; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+    .about-visual { height: 280px; }
+    .hero-title { font-size: clamp(3rem, 14vw, 5rem); }
+    .cocktail-image { width: 55px; height: 55px; }
+    .cocktail-row { padding: 0.8rem 1rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="smoke-canvas"></canvas>
+
+<nav>
+  <a class="nav-logo" href="#">Pandora</a>
+  <ul class="nav-links">
+    <li><a href="#sobre">El local</a></li>
+    <li><a href="#shishas">Shishas</a></li>
+    <li><a href="#carta">Carta</a></li>
+    <li><a href="#horario">Horario</a></li>
+    <li><a href="#reservas" class="nav-cta">Reservar</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="hero-glow"></div>
+  <p class="hero-eyebrow">Fuenlabrada · Madrid</p>
+  <h1 class="hero-title">PANDORA</h1>
+  <p class="hero-tagline">Cocktails artesanales · Shishas premium · Terraza Sunset</p>
+  <div class="hero-badges">
+    <a href="#shishas" class="badge">💨 Shishas</a>
+    <a href="#cocktails" class="badge">🍹 Cócteles</a>
+    <a href="#experiencia" class="badge">🌅 Terraza</a>
+    <a href="#carta" class="badge">🥞 Meriendas & Cenas</a>
+  </div>
+  <a href="#sobre" class="hero-scroll">
+    <span>Descubre</span>
+    <div class="scroll-line"></div>
+  </a>
+</section>
+
+<section>
+  <div id="sobre">
+    <div>
+      <p class="section-label">El local</p>
+      <h2 class="section-title">Donde el humo se convierte en ritual</h2>
+      <div class="divider"></div>
+      <p class="section-body">
+        Pandora es el rincón de Fuenlabrada donde el tiempo se ralentiza. Un espacio acogedor y envolvente, pensado para los que buscan algo más que una copa: una experiencia. Shishas cuidadas al detalle, cócteles mixológicos únicos —todos disponibles también sin alcohol— y una terraza chill out donde las noches no tienen prisa.
+      </p>
+      <div class="about-stats">
+        <div class="stat-card">
+          <div class="stat-num">3.9</div>
+          <div class="stat-label">Valoración media</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">+600</div>
+          <div class="stat-label">Reseñas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">17h</div>
+          <div class="stat-label">Abrimos cada día</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">3h</div>
+          <div class="stat-label">Cerramos los fines de semana</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-visual">
+      <div class="about-visual-inner">
+        <div class="shisha-icon">🪔</div>
+        <p style="font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.3em; color:var(--gold); margin-top:1.2rem; opacity:0.7;">SUNSET CHILL OUT TERRAZA</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experiencia">
+  <div class="inner">
+    <div class="exp-header">
+      <div>
+        <p class="section-label">La experiencia</p>
+        <h2 class="section-title">Todo en un solo lugar</h2>
+      </div>
+    </div>
+    <div class="exp-grid">
+      <div class="exp-card">
+        <div class="exp-icon">💨</div>
+        <h3 class="exp-card-title">Shishas Premium</h3>
+        <p class="exp-card-body">Tabaco rubio, negro o fusión, con bases especiadas, afrutadas, dulces o frías. Cada cachimba preparada con detalle para que sea perfecta desde la primera calada.</p>
+      </div>
+      <div class="exp-card">
+        <div class="exp-icon">🍹</div>
+        <h3 class="exp-card-title">Mixología propia</h3>
+        <p class="exp-card-body">Cócteles exclusivos Pandora y clásicos reimaginados. Todos disponibles sin alcohol. Nuestros bartenders te aconsejan con buena energía y mejor criterio.</p>
+      </div>
+      <div class="exp-card">
+        <div class="exp-icon">🌅</div>
+        <h3 class="exp-card-title">Terraza Sunset</h3>
+        <p class="exp-card-body">Una terraza chill out pensada para hacer durar las tardes. Ambiente tranquilo, luz perfecta y el ruido de fondo justo que necesita una buena conversación.</p>
+      </div>
+      <div class="exp-card">
+        <div class="exp-icon">🍔</div>
+        <h3 class="exp-card-title">Meriendas & Cenas</h3>
+        <p class="exp-card-body">Burgers, burritos, alitas, quesadillas y más. Cocina casera con nuestro toque, a precios que no sorprenden —en el mal sentido.</p>
+      </div>
+      <div class="exp-card">
+        <div class="exp-icon">🥤</div>
+        <h3 class="exp-card-title">Batidos Naturales</h3>
+        <p class="exp-card-body">De zumo o de leche, con frutas de verdad. Fresa, mango, arándanos, tropical... o los clásicos Huesitos, KitKat y Kinder Bueno para los nostálgicos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="shishas">
+  <div class="inner">
+    <p class="section-label">Las cachimbas</p>
+    <h2 class="section-title">Elige tu ritual</h2>
+    <div class="section-body">Tres intensidades para cada momento y cada persona. Todos los sabores disponibles; elige también tu base para personalizar la experiencia.</div>
+    <div class="shisha-grid">
+      <div class="shisha-card">
+        <div style="font-size:2.5rem; margin-bottom:0.8rem;">🌿</div>
+        <div class="shisha-card-title">Tabaco Rubio</div>
+        <div class="shisha-price">14€</div>
+        <div class="shisha-desc">Combinación suave con intensidad y duración media. Ideal para empezar o para los que prefieren un perfil ligero.</div>
+        <span class="shisha-tag">Suave · Media duración</span>
+      </div>
+      <div class="shisha-card" style="border-color: rgba(76,175,114,0.4); background: rgba(76,175,114,0.03);">
+        <div style="font-size:2.5rem; margin-bottom:0.8rem;">🔥</div>
+        <div class="shisha-card-title" style="color:var(--gold);">Fusión</div>
+        <div class="shisha-price">16€</div>
+        <div class="shisha-desc">La mezcla que une lo mejor de ambos mundos. Para quienes quieren más sin sacrificar el sabor.</div>
+        <span class="shisha-tag" style="border-color:rgba(76,175,114,0.5); color:var(--gold);">⭐ Más pedida</span>
+      </div>
+      <div class="shisha-card">
+        <div style="font-size:2.5rem; margin-bottom:0.8rem;">⚫</div>
+        <div class="shisha-card-title">Tabaco Negro</div>
+        <div class="shisha-price">18€</div>
+        <div class="shisha-desc">Elección explosiva con mayor potencia, sabor intenso y mayor duración. Para los que saben lo que quieren.</div>
+        <span class="shisha-tag">Potente · Larga duración</span>
+      </div>
+    </div>
+
+    <div style="margin-top: 2.5rem;">
+      <p class="section-label" style="text-align:center; margin-bottom:1rem;">Bases disponibles</p>
+      <div class="bases-row">
+        <span class="base-pill">🌶️ Especiada</span>
+        <span class="base-pill">🍑 Afrutada</span>
+        <span class="base-pill">🍯 Dulce</span>
+        <span class="base-pill">❄️ Fría</span>
+      </div>
+      <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin-top:1rem;">Cambio de cazoleta: Rubio 8€ · Fusión 10€ · Negro 12€</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div id="carta">
+    <p class="section-label">La carta</p>
+    <h2 class="section-title">Para comer, beber y repetir</h2>
+    <div class="menu-tabs">
+      <button class="menu-tab active" onclick="switchTab(this,'tab-comida')">🍔 Comida</button>
+      <button class="menu-tab" onclick="switchTab(this,'tab-batidos')">🥤 Batidos</button>
+      <button class="menu-tab" onclick="switchTab(this,'tab-cocktails')">🍹 Cócteles</button>
+      <button class="menu-tab" onclick="switchTab(this,'tab-copas')">🥃 Copas</button>
+      <button class="menu-tab" onclick="switchTab(this,'tab-teas')">🍵 Tés fríos</button>
+      <button class="menu-tab" onclick="switchTab(this,'tab-bebidas')">🫧 Bebidas</button>
+    </div>
+
+    <div id="tab-comida" class="menu-panel active">
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/778519069da3c553177b2.12817685.jpeg" alt="Quesadilla de Carne" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Quesadilla de Carne</div>
+            <div class="menu-item-desc">Clásica pero con nuestro toque, deliciosa</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/131445069da3ba8c578a2.72525378.webp" alt="Quesadilla de Pollo" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Quesadilla de Pollo</div>
+            <div class="menu-item-desc">Clásica pero con nuestro toque, deliciosa</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/814867469d803fc61d3c2.44110006.jpeg" alt="Patatas Cheddar-Carne" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Patatas Cheddar-Carne</div>
+            <div class="menu-item-desc">Con carne picada, queso cheddar y salsa ranchera</div>
+          </div>
+          <div class="menu-item-price">10€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/13570196a134dd1eb1c47.57988800.jpeg" alt="Patatas Cheddar-Pollo" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Patatas Cheddar-Pollo</div>
+            <div class="menu-item-desc">Con pollo, cheddar fundido y salsa ranchera</div>
+          </div>
+          <div class="menu-item-price">10€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/429531769da3d77408240.13088692.jpeg" alt="Nuggets de Pollo" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Nuggets de Pollo</div>
+            <div class="menu-item-desc">Crujientes, con salsa barbacoa y patatas fritas</div>
+          </div>
+          <div class="menu-item-price">7€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/37806666a13461410f149.80525436.jpeg" alt="Alitas de Pollo" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Alitas de Pollo</div>
+            <div class="menu-item-desc">Marinadas, con salsa barbacoa y patatas fritas</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/361603469a61ae2cff012.79561157.jpeg" alt="Fingers de Pollo" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Fingers de Pollo</div>
+            <div class="menu-item-desc">Crujientes con salsa especial y patatas fritas</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/63115346a134822e67e49.81607431.jpeg" alt="Burrito de Pollo" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Burrito de Pollo</div>
+            <div class="menu-item-desc">Tortilla de trigo, pollo a la plancha y salsa especial</div>
+          </div>
+          <div class="menu-item-price">9.50€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/71107616a134994066670.28790087.png" alt="Burrito de Carne Picada" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Burrito de Carne Picada</div>
+            <div class="menu-item-desc">Tortilla de trigo, carne picada y salsa especial</div>
+          </div>
+          <div class="menu-item-price">9.50€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/619231968ffb74d3f6bf3.66507810.jpeg" alt="Tequeños" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Tequeños</div>
+            <div class="menu-item-desc">Tequeños de queso con salsa de mermelada</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/9415121663a7baec95ff0.29816301.jpeg" alt="Pandora's Burger" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Pandora's Burger</div>
+            <div class="menu-item-desc">Carne, queso cheddar y patatas fritas</div>
+          </div>
+          <div class="menu-item-price">10.50€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/873740969a61bf0611527.18936045.jpeg" alt="Pandora's Chiken" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Pandora's Chiken</div>
+            <div class="menu-item-desc">Hamburguesa de pollo con queso y patatas fritas</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-batidos" class="menu-panel">
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/189882669d6dc049e4881.02160542.jpeg" alt="Batido Fresa & Plátano" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Batido Fresa & Plátano</div>
+            <div class="menu-item-desc">De zumo o de leche</div>
+          </div>
+          <div class="menu-item-price">7€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/573892669d6dcf6636007.17257769.jpeg" alt="Batido de Fresa" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Batido de Fresa</div>
+            <div class="menu-item-desc">De zumo o de leche</div>
+          </div>
+          <div class="menu-item-price">7€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/945764369d6dc48b0b603.75823294.jpeg" alt="Batido de Arándanos" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Batido de Arándanos</div>
+            <div class="menu-item-desc">De zumo o de leche</div>
+          </div>
+          <div class="menu-item-price">7€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/387989369d6dcc8853c64.70418759.jpeg" alt="Mix Tropical" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Mix Tropical</div>
+            <div class="menu-item-desc">De zumo o de leche</div>
+          </div>
+          <div class="menu-item-price">7€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/162470169d6db2c695d97.95403867.jpeg" alt="Batido de Mango" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Batido de Mango</div>
+            <div class="menu-item-desc">De zumo o de leche</div>
+          </div>
+          <div class="menu-item-price">7€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/1850523694999615b16b4.74617703.jpeg" alt="Huesitos" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Huesitos</div>
+            <div class="menu-item-desc">Leche, vainilla, chocolate, huesito y nata</div>
+          </div>
+          <div class="menu-item-price">7€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/101189469a61c4a2e8f10.42924166.jpeg" alt="Kinder Bueno" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Kinder Bueno</div>
+            <div class="menu-item-desc">Leche, vainilla, chocolate, Kinder Bueno y nata</div>
+          </div>
+          <div class="menu-item-price">7€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/799955166184db307e330.06851278.jpeg" alt="KitKat" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">KitKat</div>
+            <div class="menu-item-desc">Leche, vainilla, chocolate, KitKat y nata</div>
+          </div>
+          <div class="menu-item-price">7€</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-cocktails" class="menu-panel">
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/652617266180bd7a41468.20773304.jpeg" alt="Sangre de Judas" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Sangre de Judas</div>
+            <div class="menu-item-desc">Pink Rives, frutos del bosque, hierbabuena y zumo de lima</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/43218406736463578aab0.32944009.jpeg" alt="Inocente" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Inocente</div>
+            <div class="menu-item-desc">Ron agrícola mexicano, mango, coco y maracuyá</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/301593966184804ca9315.22373192.jpeg" alt="Sex on the Beach" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Sex on the Beach</div>
+            <div class="menu-item-desc">Vodka, fresa, melocotón y zumo de naranja</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/9371659661847334400d3.89898982.jpeg" alt="Piña Colada" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Piña Colada</div>
+            <div class="menu-item-desc">Ron, piña, coco, zumo de piña y canela</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/301593966184804ca9315.22373192.jpeg" alt="Caipiroska" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Caipiroska</div>
+            <div class="menu-item-desc">Vodka, fresa y zumo de lima</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/6234798661848494a3557.26919604.jpeg" alt="Margarita" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Margarita</div>
+            <div class="menu-item-desc">Tequila, triple seco y zumo de lima — combínalo con tu fruta favorita</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/2515989661848718ec951.46518663.jpeg" alt="Daiquiri" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Daiquiri</div>
+            <div class="menu-item-desc">Ron, sandía, melón</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/1727904661848986d9fe7.24932767.jpeg" alt="Mojito" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Mojito</div>
+            <div class="menu-item-desc">Ron, zumo de lima y hierbabuena — combínalo con tu fruta</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/97692736618476844dca6.98279183.jpeg" alt="San Francisco" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">San Francisco</div>
+            <div class="menu-item-desc">Sin alcohol · Melocotón, zumo de piña y naranja</div>
+          </div>
+          <div class="menu-item-price">9€</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-copas" class="menu-panel">
+      <div class="menu-item">
+        <div class="menu-item-content" style="padding: 1.3rem 1.4rem;">
+          <div>
+            <div class="menu-item-name">Ginebras</div>
+            <div class="menu-item-desc">Bombay · Nordés · Beefeater · Tanqueray · Larios 12 · Puerto de Indias · Martin Miller's</div>
+          </div>
+          <div class="menu-item-price">8–8.50€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-content" style="padding: 1.3rem 1.4rem;">
+          <div>
+            <div class="menu-item-name">Whisky</div>
+            <div class="menu-item-desc">Black Label · Jack Daniel's · White Label · Red Label</div>
+          </div>
+          <div class="menu-item-price">7.50–9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-content" style="padding: 1.3rem 1.4rem;">
+          <div>
+            <div class="menu-item-name">Vodka</div>
+            <div class="menu-item-desc">Belvedere · Grey Goose · Cîroc · Absolut · King Peter</div>
+          </div>
+          <div class="menu-item-price">8–9€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-content" style="padding: 1.3rem 1.4rem;">
+          <div>
+            <div class="menu-item-name">Ron</div>
+            <div class="menu-item-desc">Barceló · Legendario · Cacique · Brugal</div>
+          </div>
+          <div class="menu-item-price">7.50–8€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-content" style="padding: 1.3rem 1.4rem;">
+          <div>
+            <div class="menu-item-name">Chupitos</div>
+            <div class="menu-item-desc">Variedad de chupitos disponibles</div>
+          </div>
+          <div class="menu-item-price">2.50€</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-teas" class="menu-panel">
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/62252766619728eb8eda8.41281709.jpeg" alt="Melocotón - Violeta" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Melocotón - Violeta</div>
+            <div class="menu-item-desc">La mezcla perfecta de fruta y el caramelo más característico de Madrid</div>
+          </div>
+          <div class="menu-item-price">5€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/355732066197202816fb4.83763715.jpeg" alt="Sandía - Melón" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Sandía - Melón</div>
+            <div class="menu-item-desc">Tiene un increíble sabor a Chupa Chups</div>
+          </div>
+          <div class="menu-item-price">5€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <img src="https://uploads.etersystem.es/uploads/820617166197385e9f402.17292758.jpeg" alt="Piña - Coco" class="menu-item-image">
+        <div class="menu-item-content">
+          <div>
+            <div class="menu-item-name">Piña - Coco</div>
+            <div class="menu-item-desc">Te hará sentir como en el Caribe</div>
+          </div>
+          <div class="menu-item-price">5€</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-bebidas" class="menu-panel">
+      <div class="menu-item">
+        <div class="menu-item-content" style="padding: 1.3rem 1.4rem;">
+          <div>
+            <div class="menu-item-name">Coca-Cola (normal / zero)</div>
+          </div>
+          <div class="menu-item-price">3.50€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-content" style="padding: 1.3rem 1.4rem;">
+          <div>
+            <div class="menu-item-name">Zumos</div>
+            <div class="menu-item-desc">Naranja · Piña · Melocotón</div>
+          </div>
+          <div class="menu-item-price">3.50€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-content" style="padding: 1.3rem 1.4rem;">
+          <div>
+            <div class="menu-item-name">Red Bull</div>
+            <div class="menu-item-desc">Original · Zero · Coco · Albaricoque y fresa · Curuba y flor de saúco</div>
+          </div>
+          <div class="menu-item-price">4€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-content" style="padding: 1.3rem 1.4rem;">
+          <div>
+            <div class="menu-item-name">Cervezas</div>
+            <div class="menu-item-desc">Heineken barril · 18/70 · Radler · Corona · Heineken sin alcohol</div>
+          </div>
+          <div class="menu-item-price">3.50–4€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-content" style="padding: 1.3rem 1.4rem;">
+          <div>
+            <div class="menu-item-name">Vino</div>
+            <div class="menu-item-desc">Blanco (Verdejo) · Tinto (Rivera) — Botella 20€</div>
+          </div>
+          <div class="menu-item-price">4€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-content" style="padding: 1.3rem 1.4rem;">
+          <div>
+            <div class="menu-item-name">Sprite · Nestea · Aquarius · Tónica</div>
+          </div>
+          <div class="menu-item-price">3.50€</div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-content" style="padding: 1.3rem 1.4rem;">
+          <div>
+            <div class="menu-item-name">Agua (con gas o sin gas)</div>
+          </div>
+          <div class="menu-item-price">3€</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="carta-cta">
+      <a href="https://etersystem.es/carta/pandoralounge" target="_blank" class="btn btn-outline">Ver carta completa →</a>
+    </div>
+  </div>
+</section>
+
+<section id="cocktails">
+  <div class="inner">
+    <div class="cocktails-text">
+      <p class="section-label">Nuestra mixología</p>
+      <h2 class="section-title">Creaciones que no encontrarás en otro sitio</h2>
+      <div class="divider"></div>
+      <p class="section-body">Dos firmas propias y todos los clásicos que merecen serlo. Todos disponibles sin alcohol, porque la experiencia no debería depender de eso.</p>
+      <p style="font-size:0.75rem; color:var(--muted); margin-top:1rem; font-style:italic;">🫣 Déjate sorprender con nuestras creaciones</p>
+    </div>
+    <div>
+      <div class="cocktail-list">
+        <div class="cocktail-row">
+          <img src="https://uploads.etersystem.es/uploads/652617266180bd7a41468.20773304.jpeg" alt="Sangre de Judas" class="cocktail-image">
+          <div class="cocktail-info">
+            <div class="cocktail-name">Sangre de Judas</div>
+            <div class="cocktail-ing">Pink Rives · Frutos del bosque · Hierbabuena · Lima</div>
+            <span class="cocktail-badge">Firma Pandora</span>
+          </div>
+          <div class="cocktail-price">9€</div>
+        </div>
+        <div class="cocktail-row">
+          <img src="https://uploads.etersystem.es/uploads/43218406736463578aab0.32944009.jpeg" alt="Inocente" class="cocktail-image">
+          <div class="cocktail-info">
+            <div class="cocktail-name">Inocente</div>
+            <div class="cocktail-ing">Ron agrícola mexicano · Mango · Coco · Maracuyá</div>
+            <span class="cocktail-badge">Firma Pandora</span>
+          </div>
+          <div class="cocktail-price">9€</div>
+        </div>
+        <div class="cocktail-row">
+          <img src="https://uploads.etersystem.es/uploads/1727904661848986d9fe7.24932767.jpeg" alt="Mojito" class="cocktail-image">
+          <div class="cocktail-info">
+            <div class="cocktail-name">Mojito</div>
+            <div class="cocktail-ing">Ron · Lima · Hierbabuena · Tu fruta favorita</div>
+          </div>
+          <div class="cocktail-price">9€</div>
+        </div>
+        <div class="cocktail-row">
+          <img src="https://uploads.etersystem.es/uploads/9371659661847334400d3.89898982.jpeg" alt="Piña Colada" class="cocktail-image">
+          <div class="cocktail-info">
+            <div class="cocktail-name">Piña Colada</div>
+            <div class="cocktail-ing">Ron · Piña · Coco · Canela</div>
+          </div>
+          <div class="cocktail-price">9€</div>
+        </div>
+        <div class="cocktail-row">
+          <img src="https://uploads.etersystem.es/uploads/6234798661848494a3557.26919604.jpeg" alt="Margarita" class="cocktail-image">
+          <div class="cocktail-info">
+            <div class="cocktail-name">Margarita</div>
+            <div class="cocktail-ing">Tequila · Triple seco · Lima</div>
+          </div>
+          <div class="cocktail-price">9€</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="horario">
+  <p class="section-label">Horario</p>
+  <h2 class="section-title">Abrimos todos los días</h2>
+  <div class="divider" style="margin: 1.5rem auto;"></div>
+  <div class="horario-grid">
+    <div class="horario-card">
+      <div class="horario-day">Domingo a Jueves</div>
+      <div class="horario-time">17:00 – 00:00</div>
+      <div class="horario-sub">Cerramos a medianoche</div>
+    </div>
+    <div class="horario-card">
+      <div class="horario-day">Viernes</div>
+      <div class="horario-time">17:00 – 03:00</div>
+      <div class="horario-sub">Hasta las 3 de la madrugada</div>
+    </div>
+    <div class="horario-card">
+      <div class="horario-day">Sábado</div>
+      <div class="horario-time">17:00 – 03:00</div>
+      <div class="horario-sub">Hasta las 3 de la madrugada</div>
+    </div>
+    <div class="horario-card">
+      <div class="horario-day">Festivos</div>
+      <div class="horario-time">17:00 – 00:00</div>
+      <div class="horario-sub">Consultar especiales</div>
+    </div>
+  </div>
+</section>
+
+<section id="reservas">
+  <div class="inner">
+    <p class="section-label">Reservas</p>
+    <h2 class="section-title">Reserva tu mesa</h2>
+    <div class="divider" style="margin: 1.5rem auto;"></div>
+    <p class="section-body">Para grupos, celebraciones o simplemente asegurar tu sitio en la terraza. Escríbenos por WhatsApp y confirmamos en minutos.</p>
+    <div class="reserve-info">
+      <div class="reserve-block">
+        <div class="reserve-block-label">Teléfono</div>
+        <div class="reserve-block-val">+34 640 43 83 40</div>
+      </div>
+      <div class="reserve-block">
+        <div class="reserve-block-label">Ubicación</div>
+        <div class="reserve-block-val">Fuenlabrada, Madrid</div>
+      </div>
+    </div>
+    <a href="https://wa.me/34640438340" class="btn btn-gold">Reservar por WhatsApp</a>
+  </div>
+</section>
+
+<section id="contacto">
+  <div class="inner">
+    <div>
+      <p class="section-label">Contacto</p>
+      <h2 class="section-title">Encuéntranos</h2>
+      <div class="divider"></div>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label">Dirección</div>
+          <div class="contact-val">C. del Manantial, 6<br>28942 Fuenlabrada, Madrid</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-label">Teléfono</div>
+          <div class="contact-val"><a href="tel:+34640438340">+34 640 43 83 40</a></div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-val"><a href="mailto:info@pandoralounge.es">info@pandoralounge.es</a></div>
+        </div>
+      </div>
+      <div class="social-links">
+        <a href="#" class="social-btn">📸 Instagram</a>
+        <a href="#" class="social-btn">📘 Facebook</a>
+      </div>
+    </div>
+    <div class="map-placeholder">
+      <iframe 
+  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3038.0845678901234!2d-3.8166344!3d40.2916811!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd418b9ca3953385%3A0x975abc1835b8fb94!2sPANDORA%20Cocktail%20and%20Shisha%20-%20Malaca%C2%B4s%20Grill%20Fuenlabrada!5e0!3m2!1ses!2ses!4v1680000000000!5m2!1ses!2ses" 
+  width="100%" 
+  height="100%" 
+  style="border:0;" 
+  allowfullscreen="" 
+  loading="lazy" 
+  referrerpolicy="no-referrer-when-downgrade">
+	</iframe>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">PANDORA</div>
+  <div class="footer-copy">© 2025 Pandora Cocktail & Shisha · Fuenlabrada · Bebe con moderación</div>
+</footer>
+
+<script>
+const canvas = document.getElementById('smoke-canvas');
+const ctx = canvas.getContext('2d');
+let width, height;
+let particles = [];
+
+function resize() {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+class Particle {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.x = Math.random() * width;
+    this.y = height + Math.random() * 100;
+    this.vx = (Math.random() - 0.5) * 0.5;
+    this.vy = -Math.random() * 1.5 - 0.5;
+    this.size = Math.random() * 80 + 40;
+    this.opacity = Math.random() * 0.15 + 0.05;
+    this.life = Math.random() * 200 + 100;
+  }
+  update() {
+    this.x += this.vx + Math.sin(this.y * 0.01) * 0.3;
+    this.y += this.vy;
+    this.size *= 0.998;
+    this.life--;
+    if (this.life <= 0 || this.size < 10) this.reset();
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.opacity * (this.life / 300);
+    const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+    g.addColorStop(0, 'rgba(76,175,114,0.08)');
+    g.addColorStop(1, 'rgba(76,175,114,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+for (let i = 0; i < 35; i++) particles.push(new Particle());
+
+function animate() {
+  ctx.clearRect(0, 0, width, height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+
+function switchTab(btn, panelId) {
+  document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+}
+
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function (e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+
+</body>
+</html>
